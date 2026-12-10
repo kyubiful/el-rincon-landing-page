@@ -1,54 +1,82 @@
-# Astro Starter Kit: Basics
+# El Rincón landing page
 
-```
-npm create astro@latest -- --template basics
-```
+Astro landing page with a server-rendered contact endpoint using Nodemailer and Gmail.
+Bun 1.4.5 is the package manager and runtime, including for the Astro CLI.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/basics)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/basics/devcontainer.json)
+## Local development
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-![basics](https://user-images.githubusercontent.com/4677417/186188965-73453154-fdec-4d6b-9c34-cb35c248ae5b.png)
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── components/
-│   │   └── Card.astro
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+bun install --frozen-lockfile
+cp .env.example .env
+bun run dev
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Open the URL printed by Astro. Set your own mail credentials in `.env`; never
+commit them.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+| Command | Purpose |
+| --- | --- |
+| `bun run dev` | Start the development server |
+| `bun run build` | Build static pages and the contact server into `dist/` |
+| `bun run preview` | Preview the production build locally |
+| `bun run start` | Run the built production server |
+| `bun test` | Run contact endpoint tests without sending email |
 
-Any static assets, like images, can be placed in the `public/` directory.
+Build before running `start`. Supply environment variables to the production
+process; Bun also loads a local `.env` file when present.
 
-## 🧞 Commands
+## Docker
 
-All commands are run from the root of the project, from a terminal:
+```sh
+docker build -t el-rincon .
+docker run --rm -p 4321:4321 --env-file .env el-rincon
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:3000`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Visit `http://localhost:4321`. The multi-stage image builds with Bun, installs
+production dependencies separately, and runs as the non-root `bun` user.
+Local dependencies, generated files, and `.env` files are excluded from the build.
 
-## 👀 Want to learn more?
+## Dokploy
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Create an application connected to this repository, then configure:
+
+| Setting | Value |
+| --- | --- |
+| Build type | Dockerfile |
+| Dockerfile path | `Dockerfile` |
+| Docker context path | `.` |
+| Docker build stage | Leave empty (final runtime stage) |
+| Domain container port | `4321` |
+
+Add these **runtime environment variables** in Dokploy before deploying:
+
+| Variable | Purpose |
+| --- | --- |
+| `SMTP_USER` | Gmail account used to authenticate and send mail |
+| `SMTP_PASS` | Google app password, not the normal account password |
+| `MAIL_TO` | Recipient address |
+
+Use `.env.example` as the template. Do not pass mail credentials as Docker build
+arguments. `HOST=0.0.0.0` and `PORT=4321` are already set in the image.
+Changing runtime variables requires restarting/redeploying the container, not
+rebuilding the site.
+
+### Gmail setup
+
+1. Enable two-step verification on the sending Google account.
+2. Create an [app password](https://support.google.com/accounts/answer/185833).
+   If the account does not offer this option, this password-based setup cannot
+   be used; OAuth2 would require a separate configuration.
+3. Set `SMTP_USER` to that Gmail address and `SMTP_PASS` to the app password
+   without display spaces. Never use your normal Google password.
+4. Set `MAIL_TO` to the recipient address. The sender is always `SMTP_USER`;
+   replying to a message addresses the visitor who submitted the form.
+
+The server must allow outbound SMTP connections to Gmail. Google sending limits
+and account security restrictions still apply. Remove the old `RESEND_API_KEY`
+and `MAIL_FROM` variables from your deployment.
+
+After deployment, check the landing page and submit the contact form with your
+own test details. Without `SMTP_USER` or `SMTP_PASS`, `/api/contact` returns a
+configuration error instead of sending mail. Automated tests mock the transport;
+they do not verify Google credentials or actual delivery.

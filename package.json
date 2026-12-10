@@ -2,29 +2,29 @@
   "name": "cs-el-rincon",
   "type": "module",
   "version": "0.0.1",
-  "packageManager": "pnpm@11.13.0",
+  "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "test": "bun test",
+    "dev": "bun ./node_modules/astro/bin/astro.mjs dev",
+    "start": "bun ./dist/server/entry.mjs",
+    "build": "bun ./node_modules/astro/bin/astro.mjs build",
+    "preview": "bun ./node_modules/astro/bin/astro.mjs preview",
+    "astro": "bun ./node_modules/astro/bin/astro.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/vercel": "^11.0.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.2.9",
-    "resend": "^6.24.0",
-    "tailwindcss": "^4.3.3"
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/sitemap": "^3.7.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.0",
+    "nodemailer": "^10.6.6",
+    "tailwindcss": "^4.3.5"
   },
   "engines": {
-    "node": "22.x"
+    "bun": ">=1.4.5"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp"
-    ]
+  "trustedDependencies": ["esbuild", "sharp"],
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/nodemailer": "^8.0.2"
   }
 }
