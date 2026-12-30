@@ -1,5 +1,6 @@
 ---
 import Map from './Map.astro'
+import { CONTACT_FIELD_LIMITS } from '../data/contact-limits'
 ---
 <div class='pt-32 -mt-16 lg:pt-32 lg:-mt-16 pb-32 bg-gray-50' id='contact'>
   <div class='max-w-6xl mx-auto px-6'>
@@ -44,6 +45,8 @@ import Map from './Map.astro'
             id='contact-name'
             name='name'
             type='text'
+            required
+            maxlength={CONTACT_FIELD_LIMITS.name}
             placeholder='Ingrese su nombre'
             class='w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-600 border-gray-300'
           />
@@ -55,21 +58,23 @@ import Map from './Map.astro'
             id='contact-email'
             name='email'
             type='email'
+            required
+            maxlength={CONTACT_FIELD_LIMITS.email}
             placeholder='Ingrese su email'
             class='w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-600 border-gray-300'
           />
           <p class='error-message hidden text-red-600 text-xs mt-1'>Error, no puede enviar el campo vacío</p>
         </div>
         <div>
-          <label for='contact-phone' class='text-black font-semibold block mb-1'>*Teléfono</label>
+          <label for='contact-phone' class='text-black font-semibold block mb-1'>Teléfono (opcional)</label>
           <input
             id='contact-phone'
             name='phone'
-            type='text'
+            type='tel'
+            maxlength={CONTACT_FIELD_LIMITS.phone}
             placeholder='Ingrese su teléfono'
             class='w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-600 border-gray-300'
           />
-          <p class='error-message hidden text-red-600 text-xs mt-1'>Error, no puede enviar el campo vacío</p>
         </div>
         <div>
           <label for='contact-message' class='text-black font-semibold block mb-1'>*Mensaje</label>
@@ -77,6 +82,8 @@ import Map from './Map.astro'
             id='contact-message'
             name='message'
             rows='4'
+            required
+            maxlength={CONTACT_FIELD_LIMITS.message}
             placeholder='Escriba un mensaje'
             class='w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-600 border-gray-300'
           ></textarea>
@@ -106,12 +113,13 @@ import Map from './Map.astro'
 <script>
   import { showToast } from '../scripts/toast'
 
-  const form = document.getElementById('contact-form')
-  const submitBtn = document.getElementById('contact-submit')
+  const form = document.querySelector<HTMLFormElement>('#contact-form')
+  const submitBtn = document.querySelector<HTMLButtonElement>('#contact-submit')
 
-  const FIELDS = ['name', 'email', 'phone', 'message']
+  const REQUIRED_FIELDS = ['name', 'email', 'message'] as const
+  let sending = false
 
-  const getInput = (field) => form?.querySelector(`[name="${field}"]`)
+  const getInput = (field: string) => form?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${field}"]`)
   const getErrorEl = (field) => getInput(field)?.closest('div')?.querySelector('.error-message')
 
   const setFieldError = (field, hasError) => {
@@ -129,11 +137,11 @@ import Map from './Map.astro'
   }
 
   const updateSubmitState = () => {
-    const allFilled = FIELDS.every((field) => (getInput(field)?.value.trim() ?? '') !== '')
-    if (submitBtn) submitBtn.disabled = !allFilled
+    const allFilled = REQUIRED_FIELDS.every((field) => (getInput(field)?.value.trim() ?? '') !== '')
+    if (submitBtn) submitBtn.disabled = sending || !allFilled
   }
 
-  FIELDS.forEach((field) => {
+  REQUIRED_FIELDS.forEach((field) => {
     getInput(field)?.addEventListener('input', () => {
       updateSubmitState()
       const input = getInput(field)
@@ -143,11 +151,12 @@ import Map from './Map.astro'
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault()
+    if (sending) return
 
-    const values = {}
+    const values: Record<string, string> = { phone: getInput('phone')?.value.trim() ?? '' }
     let hasError = false
 
-    FIELDS.forEach((field) => {
+    REQUIRED_FIELDS.forEach((field) => {
       const value = getInput(field)?.value.trim() ?? ''
       values[field] = value
       if (value === '') hasError = true
@@ -156,6 +165,8 @@ import Map from './Map.astro'
 
     if (hasError) return
 
+    sending = true
+    updateSubmitState()
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
@@ -163,15 +174,27 @@ import Map from './Map.astro'
         body: JSON.stringify(values),
       })
 
+      if (response.status === 429) {
+        showToast('Hay demasiados envíos en este momento. Espera un minuto y vuelve a intentarlo.', 'error')
+        return
+      }
+
+      if (response.status === 400 || response.status === 413) {
+        showToast('Revisa el correo, el teléfono si lo has indicado y la longitud del mensaje.', 'error')
+        return
+      }
+
       if (!response.ok) {
         throw new Error('Error al enviar')
       }
 
       form.reset()
-      updateSubmitState()
       showToast('Mensaje enviado correctamente', 'success')
-    } catch (err) {
-      showToast('Error al envíar el mensaje', 'error')
+    } catch {
+      showToast('Error al enviar el mensaje', 'error')
+    } finally {
+      sending = false
+      updateSubmitState()
     }
   })
 </script>

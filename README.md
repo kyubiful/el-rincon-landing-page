@@ -70,11 +70,20 @@ rebuilding the site.
 3. Set `SMTP_USER` to that Gmail address and `SMTP_PASS` to the app password
    without display spaces. Never use your normal Google password.
 4. Set `MAIL_TO` to the recipient address. The sender is always `SMTP_USER`;
-   replying to a message addresses the visitor who submitted the form.
+replying to a message addresses the visitor who submitted the form.
 
 The server must allow outbound SMTP connections to Gmail. Google sending limits
 and account security restrictions still apply. Remove the old `RESEND_API_KEY`
 and `MAIL_FROM` variables from your deployment.
+
+The contact endpoint accepts JSON requests up to 32 KiB. It requires a name,
+email address, and message; the phone number is optional. Field limits are
+120, 254, 4,000, and 32 characters respectively. Mail is sent as plain text.
+The application allows up to 10 SMTP attempts per rolling minute per running
+process, shared across visitors. The limit does not store IP addresses or
+visitor details. It resets when the process restarts and is not shared across
+replicas. Excess attempts return `429` and a `Retry-After` header; apply
+cross-replica or per-client limits at the trusted reverse proxy if needed.
 
 After deployment, check the landing page and submit the contact form with your
 own test details. Without `SMTP_USER` or `SMTP_PASS`, `/api/contact` returns a
