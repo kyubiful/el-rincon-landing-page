@@ -42,11 +42,6 @@ const jsonLd = {
 		name,
 		value: true,
 	})),
-	aggregateRating: {
-		'@type': 'AggregateRating',
-		ratingValue: '5',
-		reviewCount: '10',
-	},
 };
 ---
 
@@ -78,9 +73,6 @@ const jsonLd = {
 		<meta name="twitter:image" content={ogImageURL} />
 
 		<meta name="generator" content={Astro.generator} />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
 		<title>{title}</title>
 
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
