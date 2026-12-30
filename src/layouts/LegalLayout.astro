@@ -1,0 +1,36 @@
+---
+import Footer from '../components/Footer.astro'
+import Menu from '../components/Menu.astro'
+import MobileMenu from '../components/MobileMenu.astro'
+import '../styles.css'
+
+interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+---
+
+<!doctype html>
+<html lang='es'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <link rel='canonical' href={canonicalURL} />
+    <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
+    <title>{title} | Casa Rural El Rincón</title>
+  </head>
+  <body class='flex min-h-screen flex-col bg-gray-50 text-gray-900'>
+    <Menu overlay={false} />
+    <MobileMenu linkToHome />
+    <main class='mx-auto w-full max-w-3xl flex-1 px-6 py-12'>
+      <a href='/' class='font-medium text-green-800 underline underline-offset-4'>Volver al inicio</a>
+      <h1 class='mt-6 mb-8 text-3xl font-semibold sm:text-4xl'>{title}</h1>
+      <div class='space-y-6 leading-relaxed [&_a]:break-words [&_a]:text-green-800 [&_a]:underline [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-6'>
+        <slot />
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>
