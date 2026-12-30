@@ -1,6 +1,7 @@
 ---
 import Opinion from './Opinion.astro'
 import { OPINIONS } from '../data/opinions'
+import { GOOGLE_MAPS_URL } from '../data/google-maps'
 
 const PAGE_SIZE = 3
 const pages = []
@@ -13,7 +14,16 @@ for (let i = 0; i < OPINIONS.length; i += PAGE_SIZE) {
   <div class="max-w-6xl mx-auto px-6 md:px-12 py-24">
     <div class="flex flex-col items-center gap-2 text-center mb-14">
       <p class="text-sm font-semibold uppercase tracking-widest text-green-600">Opiniones</p>
-      <h2 class="font-display italic font-medium text-4xl md:text-5xl text-gray-800">Lo que dicen nuestros huéspedes</h2>
+      <h2 class="font-display italic font-medium text-4xl md:text-5xl text-gray-800">Opiniones sobre El Rincón</h2>
+      <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-gray-700">
+        Selección de reseñas publicadas en Google.
+      </p>
+      <p class="mx-auto max-w-xl text-xs italic leading-relaxed text-gray-700">
+        *Antes de incluirlas aquí, comprobamos que sus autores se habían alojado en El Rincón contrastándolas con nuestras reservas.
+      </p>
+      <a href={GOOGLE_MAPS_URL} rel="noreferrer" class="mt-2 inline-block text-sm font-medium text-green-800 underline underline-offset-4">
+        Ver ficha y reseñas en Google Maps
+      </a>
     </div>
 
     <div class="flex items-center gap-5">

@@ -1,7 +1,13 @@
 ---
 import { House } from './Icons'
+
+interface Props {
+  overlay?: boolean
+}
+
+const { overlay = true } = Astro.props
 ---
-<nav class='sticky top-0 z-40 -mb-16 flex items-center justify-between px-6 h-16 backdrop-blur-md bg-white/70 border-b border-gray-200/60 transition-colors'>
+<nav class={`sticky top-0 z-40 flex items-center justify-between px-6 h-16 backdrop-blur-md bg-white/70 border-b border-gray-200/60 transition-colors ${overlay ? '-mb-16' : ''}`}>
   <div class='flex items-center gap-1'>
     <House width={23} height={23}/>
     <p class="font-bold text-inherit">El Rincón</p>

@@ -1,6 +1,13 @@
 ---
 import Menu from './Icons/Menu.astro'
 
+interface Props {
+  linkToHome?: boolean
+}
+
+const { linkToHome = false } = Astro.props
+const Item = linkToHome ? 'a' : 'button'
+
 const ITEMS = [
   {
     id: 'home',
@@ -45,16 +52,17 @@ const ITEMS = [
     <div class="flex flex-col gap-1">
       {
         ITEMS.map((item) => (
-          <button
-            type="button"
-            data-scroll-to={item.id}
+          <Item
+            href={linkToHome ? `/#${item.id}` : undefined}
+            type={linkToHome ? undefined : 'button'}
+            data-scroll-to={linkToHome ? undefined : item.id}
             class="flex items-center gap-4 px-2 py-3 rounded-2xl hover:bg-gray-50 transition-colors text-left"
           >
             <span class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
               <svg width="19" height="19" viewBox="0 0 24 24" class="fill-gray-600" set:html={item.icon} />
             </span>
             <span class="text-base font-medium text-gray-800">{item.label}</span>
-          </button>
+          </Item>
         ))
       }
     </div>
